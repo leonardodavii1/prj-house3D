@@ -15,8 +15,13 @@ button[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:va
 .sl input{flex:1 1 200px;min-width:0;accent-color:var(--ac)}
 #v{position:relative;height:min(70vh,640px);min-height:380px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);touch-action:none}
 canvas{display:block}
-#v:fullscreen,#v.fs{height:100%!important;width:100%;border-radius:0;border:0}
-#v.fs{position:fixed;inset:0;z-index:9999}
+main:fullscreen,main.fs{max-width:none;width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:auto;background:var(--bg);padding-block:8px}
+main.fs{position:fixed;inset:0;z-index:9999}
+main:fullscreen>h1,main:fullscreen>p,main:fullscreen>ul,main.fs>h1,main.fs>p,main.fs>ul{display:none}
+main:fullscreen #v,main.fs #v{flex:1;height:auto;min-height:0}
+main:fullscreen .hideopts,main.fs .hideopts{display:none}
+#opt{position:absolute;right:10px;top:10px;display:none;z-index:3}
+main:fullscreen #opt,main.fs #opt{display:block}
 #hud{position:absolute;left:10px;top:10px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13px;pointer-events:none;max-width:70%}
 #joy{position:absolute;left:18px;bottom:18px;width:120px;height:120px;border-radius:50%;border:2px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);touch-action:none}
 #knob{position:absolute;left:34px;top:34px;width:52px;height:52px;border-radius:50%;background:var(--ac);opacity:.85;pointer-events:none}
@@ -27,9 +32,9 @@ ul{padding-left:18px;line-height:1.7;color:var(--mut)}
 <main>
 <h1>Planta 3D com o bloco dos quartos recuado</h1>
 <p>Medidas da planta do projeto, sem móveis. O bloco dos quartos, banheiro e hall foi deslocado para a frente, na direção da rua, para a porta do hall sair na sala e não dentro da cozinha. Arraste para girar e use a roda do mouse ou dois dedos para aproximar.</p>
-<div class="bar"><button id="iso">Visão geral</button><button id="top">De cima</button><button id="tall" aria-pressed="true">Paredes inteiras</button><button id="laje" aria-pressed="false">Laje na área construída</button><button id="cob" aria-pressed="false">Cobertura</button><button id="med" aria-pressed="true">Medidas</button><button id="fs">Tela cheia</button><button id="walk" aria-pressed="false">Andar pela casa</button><button id="ideias" aria-pressed="true">Mobília sugerida</button><button id="nomes" aria-pressed="true">Nomes dos cômodos</button><button id="mob" aria-pressed="true">Sofá e TV</button><button id="sof" aria-pressed="false">Sofá retrátil aberto</button><button id="inv" aria-pressed="false">Porta invisível no hall</button><button id="por" aria-pressed="false">Portas de correr abertas</button></div>
-<div class="sl"><span>Bloco dos quartos: <b id="rv">2,10 m</b> para a frente</span><input id="rec" type="range" min="0" max="2.5" step="0.1" value="2.1" aria-label="Recuo do bloco dos quartos"><button id="r0">Posição original</button><button id="r1">Posição ajustada</button></div>
-<div id="v"><div id="hud" hidden></div><div id="joy" hidden><div id="knob"></div></div></div>
+<div class="bar optb"><button id="iso">Visão geral</button><button id="top">De cima</button><button id="tall" aria-pressed="true">Paredes inteiras</button><button id="laje" aria-pressed="false">Laje na área construída</button><button id="cob" aria-pressed="false">Cobertura</button><button id="med" aria-pressed="true">Medidas</button><button id="fs">Tela cheia</button><button id="walk" aria-pressed="false">Andar pela casa</button><button id="ideias" aria-pressed="true">Mobília sugerida</button><button id="nomes" aria-pressed="true">Nomes dos cômodos</button><button id="mob" aria-pressed="true">Sofá e TV</button><button id="sof" aria-pressed="false">Sofá retrátil aberto</button><button id="inv" aria-pressed="false">Porta invisível no hall</button><button id="por" aria-pressed="false">Portas e janelas abertas</button></div>
+<div class="sl optb"><span>Bloco dos quartos: <b id="rv">2,10 m</b> para a frente</span><input id="rec" type="range" min="0" max="2.5" step="0.1" value="2.1" aria-label="Recuo do bloco dos quartos"><button id="r0">Posição original</button><button id="r1">Posição ajustada</button></div>
+<div id="v"><button id="opt">Opções</button><div id="hud" hidden></div><div id="joy" hidden><div id="knob"></div></div></div>
 <ul id="n"></ul>
 <p>Alturas, espessuras de parede e posição das portas foram estimadas pelo desenho. Não substitui o projeto técnico.</p>
 </main>
@@ -52,6 +57,9 @@ function cy(px,py,r,h0,h1,c){mesh(new THREE.CylinderGeometry(r,r,h1-h0,24),c,X(p
 function slide(x0,x1,y0,fm){const Hh=Math.min(2.1,tall?2.1:1.4),w=(x1-x0)/2+3,al=0x3a3f44,P=(a,c,t0,t1,yy)=>{b(a,c,yy,yy+3,0,.06,al,0,1);b(a,c,yy,yy+3,Hh-.06,Hh,al,0,1);b(a,a+3,yy,yy+3,0,Hh,al,0,1);b(c-3,c,yy,yy+3,0,Hh,al,0,1);b(a+3,c-3,yy,yy+3,.06,Hh-.06,0x9fd3e6,.35,1)};
 b(x0-1,x1+1,y0+1,y0+7,Hh,Hh+.05,al,0,1);b(x0-1,x1+1,y0+1,y0+7,-.01,.02,al,0,1);
 P(x0,x0+w,0,0,y0+1);const bx=portas?x0:x1-w;P(bx,bx+w,0,0,y0+4)}
+function wslide(hz,a0,a1,p,h0,h1){const al=0x3a3f44,w=(a1-a0)/2+3,seg=(u0,u1,t,q0,q1,c,o)=>{NS=true;hz?b(u0,u1,p+t,p+t+3,q0,q1,c,o,1):b(p+t,p+t+3,u0,u1,q0,q1,c,o,1);NS=false};
+const leaf=(u0,u1,t)=>{seg(u0,u1,t,h0,h0+.05,al);seg(u0,u1,t,h1-.05,h1,al);seg(u0,u0+3,t,h0,h1,al);seg(u1-3,u1,t,h0,h1,al);seg(u0+3,u1-3,t,h0+.05,h1-.05,0x9fd3e6,.35)};
+seg(a0-1,a1+1,1,h1,h1+.04,al);seg(a0-1,a1+1,1,h0-.04,h0,al);leaf(a0,a0+w,1);const u=portas?a0:a1-w;leaf(u,u+w,4)}
 function door(x0,x1,y0,y1){NS=true;b(x0,x1,y0,y1,0,tall?2.1:1.4,0x8a6a4a);NS=false}
 const sol=(a,c,d,e)=>solid.push([X(a),X(c),Z(d),Z(e)]);
 function label(s,x,y,h=.1,c){const d=document.createElement('div');d.className='t'+(c?' c':'');d.textContent=s;box.appendChild(d);tags.push({d,p:new THREE.Vector3(X(x),h,Z(y)),c})}
@@ -71,13 +79,13 @@ b(256,264,91,1138,0,mh,m);b(673,681,91,1138,0,mh,m);b(256,681,91,99,0,mh,m);
 b(256,338,1130,1138,0,mh,m);b(500,536,1130,1138,0,mh,m);b(585,681,1130,1138,0,mh,m);
 b(338,500,1132,1136,0,tall?2.1:1,0x555b61);b(536,585,1132,1136,0,tall?2.1:1,0x8a6a4a);
 // bloco dos quartos, banheiro e hall (recuado em o pixels)
-wall(338,346,352+o,819+o,[[400+o,481+o,1.1,2.1,1],[590+o,617+o,1.6,2.1,1]]);
+wall(338,346,352+o,819+o,[[400+o,481+o,1.1,2.1],[590+o,617+o,1.6,2.1]]);
 wall(338,527,352+o,360+o);
 wall(519,527,352+o,819+o,[[568+o,640+o,0,2.1]]);
 wall(346,519,560+o,568+o,[[476,519,0,2.1].map((v,i)=>i<2?v:v)]);
 wall(466,474,568+o,640+o,[[585+o,623+o,0,2.1]]);
 wall(346,519,640+o,648+o,[[476,519,0,2.1]]);
-wall(338,527,811+o,819+o,[[395,476,1.1,2.1,1]]);
+wall(338,527,811+o,819+o,[[395,476,1.1,2.1]]);
 door(476,519,562+o,566+o);door(468,472,585+o,623+o);door(476,519,642+o,646+o);
 // cozinha e sala
 wall(527,673,490,498,[[535,670,0,2.1]]);
@@ -92,6 +100,7 @@ b(571,673,587,623,.86,.89,mb);b(639,673,498,587,.86,.89,mb);
 b(600,628,594,616,.875,.885,st,0,1);cy(614,594,.025,.89,1.12,st);b(611,617,591,594,1.1,1.12,st,0,1);
 b(644,670,538,584,.885,.895,0x15181b,0,1);for(const[cx,cy2]of[[652,548],[662,548],[652,572],[662,572]])cy(cx,cy2,.07,.895,.91,0x555b61);
 // área de serviço: aberta para os fundos (sem parede ao norte)
+wslide(false,400+o,481+o,338,1.1,2.1);wslide(false,590+o,617+o,338,1.6,2.1);wslide(true,395,476,811+o,1.1,2.1);
 slide(535,670,490);slide(535,665,911);
 // sala: sofá de 1,80 m encostado na parede dos quartos, rack flutuante e TV de 50" na parede oposta
 if(mob){const sf=0xb7b2a6,sd=0x9d978a,ln=0x6f6a60,wd1=0x8a6a4a,wd2=0x6b4631;
@@ -186,9 +195,11 @@ jy.addEventListener('pointerdown',e=>{e.stopPropagation();jid=e.pointerId;jy.set
 jy.addEventListener('pointermove',e=>{e.stopPropagation();if(e.pointerId===jid)jmove(e)});
 for(const n of['pointerup','pointercancel'])jy.addEventListener(n,e=>{e.stopPropagation();jid=null;joy.x=joy.y=0;kn.style.left=kn.style.top='34px'});
 
-// tela cheia (usa a API do navegador e, onde não existe, ocupa a janela inteira)
-const fsOn=()=>document.fullscreenElement===box||box.classList.contains('fs');
-$('fs').onclick=async()=>{try{if(fsOn()){if(document.fullscreenElement)await document.exitFullscreen();box.classList.remove('fs')}else if(box.requestFullscreen)await box.requestFullscreen();else box.classList.add('fs')}catch(e){box.classList.toggle('fs')}setTimeout(draw,100)};
-addEventListener('fullscreenchange',()=>{$('fs').textContent=fsOn()?'Sair da tela cheia':'Tela cheia';setTimeout(draw,100)});
+// tela cheia: leva junto os botões de opções (móveis, laje, portas etc.)
+const MN=document.querySelector('main'),fsOn=()=>document.fullscreenElement===MN||MN.classList.contains('fs');
+$('fs').onclick=async()=>{try{if(fsOn()){if(document.fullscreenElement)await document.exitFullscreen();MN.classList.remove('fs')}else if(MN.requestFullscreen)await MN.requestFullscreen();else MN.classList.add('fs')}catch(e){MN.classList.toggle('fs')}sync()};
+const sync=()=>{$('fs').textContent=fsOn()?'Sair da tela cheia':'Tela cheia';setTimeout(draw,120)};
+addEventListener('fullscreenchange',sync);
+$('opt').onclick=()=>document.querySelectorAll('.optb').forEach(e=>e.classList.toggle('hideopts'));
 addEventListener('resize',draw);build();
 </script></body></html>
